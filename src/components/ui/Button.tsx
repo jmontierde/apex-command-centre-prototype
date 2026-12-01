@@ -1,50 +1,98 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import * as React from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
-import { cn } from '@/lib/cn'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from 'cn'
+import { Slot } from 'radix-ui'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
-type Size = 'sm' | 'md'
+const buttonVariants = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: 'bg-brand text-white hover:bg-brand-strong',
+        primary: 'bg-brand text-white hover:bg-brand-strong',
+        secondary: 'border-line-strong bg-surface-2 text-ink hover:bg-surface-3',
+        outline: 'border-line-strong bg-surface-2 text-ink hover:bg-surface-3',
+        ghost: 'text-ink-muted hover:bg-surface-2 hover:text-ink',
+        danger: 'border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20',
+        destructive: 'border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20',
+        link: 'text-brand underline-offset-4 hover:underline',
+      },
+      size: {
+        default: 'h-10 px-4',
+        md: 'h-10 px-4',
+        sm: 'h-8 px-3',
+        lg: 'h-11 px-5',
+        xs: 'h-6 rounded-md px-2 text-xs',
+        icon: 'size-9',
+        'icon-xs': 'size-6',
+        'icon-sm': 'size-7',
+        'icon-lg': 'size-10',
+      },
+    },
+    defaultVariants: {
+      variant: 'secondary',
+      size: 'md',
+    },
+  },
+)
 
-const base =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap'
-const variants: Record<Variant, string> = {
-  primary: 'bg-brand text-white hover:bg-brand-strong',
-  secondary: 'border border-line-strong bg-surface-2 text-ink hover:bg-surface-3',
-  ghost: 'text-ink-muted hover:bg-surface-2 hover:text-ink',
-  danger: 'border border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20',
-}
-const sizes: Record<Size, string> = { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm' }
+type ButtonVariantProps = VariantProps<typeof buttonVariants>
 
-function buttonClass(variant: Variant = 'secondary', size: Size = 'md', className?: string) {
-  return cn(base, variants[variant], sizes[size], className)
-}
+function Button({
+  className,
+  variant = 'secondary',
+  size = 'md',
+  asChild = false,
+  icon,
+  children,
+  type = 'button',
+  ...props
+}: React.ComponentProps<'button'> &
+  ButtonVariantProps & {
+    asChild?: boolean
+    icon?: React.ReactNode
+  }) {
+  const Comp = asChild ? Slot.Root : 'button'
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant
-  size?: Size
-  icon?: ReactNode
-}
-
-export function Button({ variant, size, icon, className, children, type = 'button', ...rest }: ButtonProps) {
   return (
-    <button type={type} className={buttonClass(variant, size, className)} {...rest}>
-      {icon}
-      {children}
-    </button>
+    <Comp
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...(asChild ? {} : { type })}
+      {...props}
+    >
+      {asChild ? children : (
+        <>
+          {icon}
+          {children}
+        </>
+      )}
+    </Comp>
   )
 }
 
-interface ButtonLinkProps extends LinkProps {
-  variant?: Variant
-  size?: Size
-  icon?: ReactNode
-}
-
-export function ButtonLink({ variant, size, icon, className, children, ...rest }: ButtonLinkProps) {
+function ButtonLink({
+  variant = 'secondary',
+  size = 'md',
+  icon,
+  className,
+  children,
+  ...props
+}: LinkProps &
+  ButtonVariantProps & {
+    icon?: React.ReactNode
+  }) {
   return (
-    <Link className={buttonClass(variant, size, typeof className === 'string' ? className : undefined)} {...rest}>
-      {icon}
-      {children}
-    </Link>
+    <Button variant={variant} size={size} className={typeof className === 'string' ? className : undefined} asChild>
+      <Link {...props}>
+        {icon}
+        {children}
+      </Link>
+    </Button>
   )
 }
+
+export { Button, ButtonLink }

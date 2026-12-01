@@ -1,9 +1,11 @@
 import { PageTitle } from '@/components/layout/AppLayout'
-import { Badge, SimulatedBadge } from '@/components/ui/Badge'
-import { Card } from '@/components/ui/Card'
+import { Badge, SimulatedBadge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
 import { Pagination } from '@/components/ui/Pagination'
+import { TableSkeletonRows } from '@/components/ui/skeleton'
 import { isLowStock } from '@/domain/shop'
-import { usePagination } from '@/hooks/usePagination'
+import { useInteractionPending } from '@/hooks/useInteractionPending'
+import { PAGE_SIZE, usePagination } from '@/hooks/usePagination'
 import { formatCurrency } from '@/lib/format'
 import { useInventory } from '@/services/operations'
 
@@ -11,6 +13,7 @@ export function InventoryPage() {
   const items = useInventory()
   const sorted = [...items].sort((a, b) => Number(isLowStock(b)) - Number(isLowStock(a)) || a.name.localeCompare(b.name))
   const page = usePagination(sorted)
+  const pending = useInteractionPending(String(page.page))
   return (
     <>
       <PageTitle title="Parts inventory" description="Stock on hand against reorder points." actions={<SimulatedBadge label="Read-only mock" />} />
@@ -28,8 +31,10 @@ export function InventoryPage() {
               <th className="px-4 py-2.5 font-medium">Status</th>
             </tr>
           </thead>
-          <tbody>
-            {page.items.map((i) => (
+          <tbody aria-busy={pending}>
+            {pending ? (
+              <TableSkeletonRows rows={PAGE_SIZE} columns={6} />
+            ) : page.items.map((i) => (
               <tr key={i.sku} className="border-b border-line/70 last:border-0">
                 <td className="px-4 py-3">{i.name}</td>
                 <td className="px-4 py-3 font-mono text-xs text-ink-muted">{i.sku}</td>

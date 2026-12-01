@@ -1,11 +1,13 @@
 import { CheckCircle2, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { APPS } from '@/app/apps'
-import { Badge } from '@/components/ui/Badge'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardHeader } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pagination } from '@/components/ui/Pagination'
+import { ListSkeleton } from '@/components/ui/skeleton'
 import type { AttentionSeverity } from '@/domain/attention'
+import { useInteractionPending } from '@/hooks/useInteractionPending'
 import { usePagination } from '@/hooks/usePagination'
 import { cn } from '@/lib/cn'
 import { useAttentionItems } from '@/services/operations'
@@ -18,6 +20,7 @@ const LABEL: Record<AttentionSeverity, string> = { critical: 'Critical', high: '
 export function AttentionWidget({ now }: WidgetProps) {
   const items = useAttentionItems(now)
   const page = usePagination(items)
+  const pending = useInteractionPending(String(page.page))
   const critical = items.filter((i) => i.severity === 'critical').length
   return (
     <Card>
@@ -30,7 +33,9 @@ export function AttentionWidget({ now }: WidgetProps) {
           </Link>
         }
       />
-      {items.length === 0 ? (
+      {pending ? (
+        <ListSkeleton />
+      ) : items.length === 0 ? (
         <EmptyState icon={<CheckCircle2 className="size-8 text-emerald-400" />} title="All clear" description="Nothing needs action right now." />
       ) : (
         <ul className="divide-y divide-line">

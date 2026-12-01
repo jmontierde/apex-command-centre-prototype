@@ -24,7 +24,8 @@ describe('OTR → Shop workflow (integration)', () => {
     await user.type(screen.getByLabelText(/Driver name/), 'Derek Lowe')
     await user.type(screen.getByLabelText(/Driver phone/), '9055550147')
     await user.type(screen.getByLabelText(/Location/), 'Hwy 401 WB, Milton ON')
-    await user.selectOptions(screen.getByLabelText(/Issue type/), 'tire')
+    await user.click(screen.getByRole('combobox', { name: /Issue type/ }))
+    await user.click(await screen.findByRole('option', { name: 'Tire / wheel' }))
     await user.type(screen.getByLabelText(/Description/), 'Tire blowout on axle 2')
     await user.click(screen.getByRole('button', { name: 'Create incident' }))
 

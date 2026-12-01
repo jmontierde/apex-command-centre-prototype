@@ -3,7 +3,9 @@ import { ROLE_LABEL } from '@/domain/common'
 import { useCurrentEmployee, useEmployees } from '@/services/operations'
 import { usePreferencesStore } from '@/store/preferencesStore'
 import { useCommandPalette } from '@/features/command-palette/useCommandPalette'
-import { SimulatedBadge } from '@/components/ui/Badge'
+import { SimulatedBadge } from '@/components/ui/badge'
+import { SelectMenu } from '@/components/ui/SelectMenu'
+import { employeeControlClass } from '@/components/ui/controlClass'
 import { Logo } from './Logo'
 
 export function Topbar({ onOpenMenu }: { onOpenMenu(): void }) {
@@ -44,19 +46,14 @@ export function Topbar({ onOpenMenu }: { onOpenMenu(): void }) {
           <span aria-hidden className="grid size-9 place-items-center rounded-full bg-surface-3 text-xs font-semibold text-ink ring-1 ring-line-strong">
             {employee.initials}
           </span>
-          <select
+          <SelectMenu
             id="role-switcher"
             value={employee.id}
-            onChange={(e) => setEmployee(e.target.value)}
-            className="hidden max-w-64 rounded-md border-0 bg-transparent py-1 pr-6 text-sm text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-brand sm:block"
-            title="Switch demo employee / role"
-          >
-            {employees.map((e) => (
-              <option key={e.id} value={e.id} className="bg-surface">
-                {e.name} · {ROLE_LABEL[e.role]}
-              </option>
-            ))}
-          </select>
+            onValueChange={setEmployee}
+            contentAlign="end"
+            className={`hidden border-0 bg-transparent px-2 shadow-none hover:bg-surface-2 sm:flex ${employeeControlClass}`}
+            options={employees.map((e) => ({ value: e.id, label: `${e.name} · ${ROLE_LABEL[e.role]}` }))}
+          />
         </div>
       </div>
     </header>

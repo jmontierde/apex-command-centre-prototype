@@ -3,15 +3,18 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Plus, Search, Siren } from 'lucide-react'
 import { PageTitle } from '@/components/layout/AppLayout'
 import { IncidentStatusBadge, PriorityBadge, SlaBadge } from '@/components/domain/badges'
-import { ButtonLink } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
+import { ButtonLink } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pagination } from '@/components/ui/Pagination'
+import { SelectMenu } from '@/components/ui/SelectMenu'
+import { TableSkeletonRows } from '@/components/ui/skeleton'
 import { controlClass } from '@/components/ui/controlClass'
 import { Stat } from '@/components/ui/Stat'
 import { PRIORITY_LABEL, type Priority } from '@/domain/common'
 import { INCIDENT_STATUS_LABEL, ISSUE_TYPE_LABEL, getDispatchSla, isIncidentActive, type IncidentStatus } from '@/domain/otr'
-import { usePagination } from '@/hooks/usePagination'
+import { useInteractionPending } from '@/hooks/useInteractionPending'
+import { PAGE_SIZE, usePagination } from '@/hooks/usePagination'
 import { useNow } from '@/hooks/useNow'
 import { formatRelative } from '@/lib/format'
 import { useIncidents, useProviders } from '@/services/operations'
@@ -51,6 +54,7 @@ export function OtrQueuePage() {
   const [query, setQuery] = useQueueQuery()
   const rows = useMemo(() => queryIncidents(incidents, query, now), [incidents, query, now])
   const page = usePagination(rows, undefined, `${query.status}|${query.priority}|${query.search}|${query.sort}`)
+  const pending = useInteractionPending(`${query.status}|${query.priority}|${query.sort}|${page.page}`)
 
   const active = incidents.filter(isIncidentActive)
   const awaiting = active.filter((i) => i.status === 'reported')
@@ -78,15 +82,15 @@ export function OtrQueuePage() {
       </div>
 
       <Card>
-        <div className="flex flex-col gap-3 border-b border-line p-4 md:flex-row md:items-center">
-          <div className="relative flex-1">
+        <div className="flex flex-col gap-3 border-b border-line p-4 md:flex-row md:flex-wrap md:items-center">
+          <div className="relative min-w-56 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-faint" aria-hidden />
             <label htmlFor="queue-search" className="sr-only">
               Search incidents
             </label>
             <input id="queue-search" value={query.search} onChange={(e) => setQuery({ search: e.target.value })} placeholder="Search ref, unit, customer, location…" className={`${controlClass} pl-9`} />
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 md:flex">
+          <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3 md:w-[43rem] md:shrink-0">
             <FilterSelect label="Status" value={query.status} onChange={(v) => setQuery({ status: v as QueueStatusFilter })} options={STATUS_OPTIONS} />
             <FilterSelect
               label="Priority"
@@ -107,7 +111,15 @@ export function OtrQueuePage() {
           </div>
         </div>
 
-        {rows.length === 0 ? (
+        {pending ? (
+          <div className="overflow-x-auto" aria-busy="true">
+            <table className="w-full text-left text-sm">
+              <tbody>
+                <TableSkeletonRows rows={PAGE_SIZE} columns={6} />
+              </tbody>
+            </table>
+          </div>
+        ) : rows.length === 0 ? (
           <EmptyState icon={<Siren className="size-8" />} title="No incidents match these filters" description="Try clearing the search or switching the status filter to All." />
         ) : (
           <>
@@ -186,16 +198,5 @@ export function OtrQueuePage() {
 }
 
 function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange(v: string): void; options: { value: string; label: string }[] }) {
-  return (
-    <label className="flex flex-col gap-1 text-xs text-ink-faint md:w-44">
-      <span className="sr-only md:not-sr-only md:hidden">{label}</span>
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={controlClass}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
+  return <SelectMenu aria-label={label} value={value} onValueChange={onChange} options={options} className="w-full" />
 }

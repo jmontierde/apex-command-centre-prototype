@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 import { controlClass } from '@/components/ui/controlClass'
 
 export function NoteForm({ onSubmit, label = 'Add a note' }: { onSubmit(note: string): boolean | void; label?: string }) {

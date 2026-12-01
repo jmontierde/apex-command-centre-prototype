@@ -1,19 +1,25 @@
 import { Link } from 'react-router-dom'
 import { PageTitle } from '@/components/layout/AppLayout'
 import { WorkOrderStatusBadge } from '@/components/domain/badges'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { Card, CardHeader } from '@/components/ui/card'
 import { Pagination } from '@/components/ui/Pagination'
+import { CardSkeleton } from '@/components/ui/skeleton'
 import { isWorkOrderOpen } from '@/domain/shop'
-import { usePagination } from '@/hooks/usePagination'
+import { useInteractionPending } from '@/hooks/useInteractionPending'
+import { PAGE_SIZE, usePagination } from '@/hooks/usePagination'
 import { useTechnicians, useWorkOrders } from '@/services/operations'
 
 export function TechniciansPage() {
   const technicians = useTechnicians()
   const workOrders = useWorkOrders()
   const page = usePagination(technicians)
+  const pending = useInteractionPending(String(page.page))
   return (
     <>
       <PageTitle title="Technician workload" description="Open work assigned to each technician." />
+      {pending ? (
+        <CardSkeleton count={PAGE_SIZE} className="md:grid-cols-2" />
+      ) : (
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {page.items.map((t) => {
           const jobs = workOrders.filter((w) => w.technicianId === t.id && isWorkOrderOpen(w))
@@ -38,6 +44,7 @@ export function TechniciansPage() {
           )
         })}
       </div>
+      )}
       <Pagination className="mt-4 rounded-xl border border-line bg-surface" page={page.page} pageCount={page.pageCount} total={page.total} start={page.start} end={page.end} onPage={page.setPage} label="technicians" />
     </>
   )

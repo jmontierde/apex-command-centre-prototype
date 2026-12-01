@@ -1,19 +1,25 @@
 import { Star } from 'lucide-react'
 import { PageTitle } from '@/components/layout/AppLayout'
-import { SimulatedBadge } from '@/components/ui/Badge'
-import { Card } from '@/components/ui/Card'
+import { SimulatedBadge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
 import { Pagination } from '@/components/ui/Pagination'
+import { CardSkeleton } from '@/components/ui/skeleton'
 import { isIncidentActive } from '@/domain/otr'
-import { usePagination } from '@/hooks/usePagination'
+import { useInteractionPending } from '@/hooks/useInteractionPending'
+import { PAGE_SIZE, usePagination } from '@/hooks/usePagination'
 import { useIncidents, useProviders } from '@/services/operations'
 
 export function ProvidersPage() {
   const providers = useProviders()
   const incidents = useIncidents()
   const page = usePagination(providers)
+  const pending = useInteractionPending(String(page.page))
   return (
     <>
       <PageTitle title="Service provider network" description="Mobile repair and towing partners available for dispatch." actions={<SimulatedBadge label="Mock directory" />} />
+      {pending ? (
+        <CardSkeleton count={PAGE_SIZE} />
+      ) : (
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {page.items.map((p) => {
           const active = incidents.filter((i) => i.providerId === p.id && isIncidentActive(i)).length
@@ -33,6 +39,7 @@ export function ProvidersPage() {
           )
         })}
       </div>
+      )}
       <Pagination className="mt-4 rounded-xl border border-line bg-surface" page={page.page} pageCount={page.pageCount} total={page.total} start={page.start} end={page.end} onPage={page.setPage} label="providers" />
     </>
   )

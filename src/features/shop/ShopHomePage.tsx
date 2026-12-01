@@ -2,13 +2,15 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ClipboardList, Truck } from 'lucide-react'
 import { PageTitle } from '@/components/layout/AppLayout'
 import { PriorityBadge, WorkOrderStatusBadge } from '@/components/domain/badges'
-import { Badge } from '@/components/ui/Badge'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardHeader } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pagination } from '@/components/ui/Pagination'
+import { ListSkeleton } from '@/components/ui/skeleton'
 import { Stat } from '@/components/ui/Stat'
 import { PRIORITY_ORDER } from '@/domain/common'
 import { WORK_ORDER_SOURCE_LABEL, WORK_ORDER_STATUS_LABEL, WORK_ORDER_STATUS_ORDER, isWorkOrderOpen, type WorkOrderStatus } from '@/domain/shop'
+import { useInteractionPending } from '@/hooks/useInteractionPending'
 import { usePagination } from '@/hooks/usePagination'
 import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/cn'
@@ -36,10 +38,12 @@ export function ShopHomePage() {
     .filter((w) => (onlyOtr ? w.source === 'otr' : true))
     .sort((a, b) => WORK_ORDER_STATUS_ORDER.indexOf(a.status) - WORK_ORDER_STATUS_ORDER.indexOf(b.status) || PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority])
   const workPage = usePagination(rows, undefined, `${tab}|${onlyOtr}`)
+  const workPending = useInteractionPending(`${tab}|${onlyOtr}|${workPage.page}`)
 
   const count = (s: WorkOrderStatus) => workOrders.filter((w) => w.status === s).length
   const incoming = workOrders.filter((w) => w.status === 'incoming').sort((a, b) => (a.expectedArrival ?? '').localeCompare(b.expectedArrival ?? ''))
   const incomingPage = usePagination(incoming)
+  const incomingPending = useInteractionPending(`incoming|${incomingPage.page}`)
   const techName = (id: string | null) => technicians.find((t) => t.id === id)?.name ?? 'Unassigned'
   const incidentRef = (id: string | null) => incidents.find((i) => i.id === id)?.ref
 
@@ -83,7 +87,9 @@ export function ShopHomePage() {
               </button>
             </div>
           )}
-          {rows.length === 0 ? (
+          {workPending ? (
+            <ListSkeleton />
+          ) : rows.length === 0 ? (
             <EmptyState icon={<ClipboardList className="size-8" />} title="No work orders here" description="Nothing in this status right now." />
           ) : (
             <ul className="divide-y divide-line">
@@ -122,7 +128,9 @@ export function ShopHomePage() {
 
         <Card>
           <CardHeader title="Incoming units" subtitle="Expected arrivals today" icon={<Truck className="size-4" />} />
-          {incoming.length === 0 ? (
+          {incomingPending ? (
+            <ListSkeleton rows={3} />
+          ) : incoming.length === 0 ? (
             <EmptyState title="No units expected" />
           ) : (
             <ul className="divide-y divide-line">

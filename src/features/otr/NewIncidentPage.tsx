@@ -2,10 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Wand2 } from 'lucide-react'
 import { PageTitle } from '@/components/layout/AppLayout'
-import { SimulatedBadge } from '@/components/ui/Badge'
-import { Button, ButtonLink } from '@/components/ui/Button'
-import { Card, CardBody } from '@/components/ui/Card'
+import { SimulatedBadge } from '@/components/ui/badge'
+import { Button, ButtonLink } from '@/components/ui/button'
+import { Card, CardBody } from '@/components/ui/card'
 import { Field } from '@/components/ui/Field'
+import { SelectMenu } from '@/components/ui/SelectMenu'
 import { PRIORITY_LABEL, type Priority } from '@/domain/common'
 import {
   DISPATCH_SLA_MINUTES,
@@ -96,25 +97,30 @@ export function NewIncidentPage() {
               </Field>
               <Field label="Issue type" required error={errors.issueType}>
                 {(p) => (
-                  <select {...p} value={draft.issueType} onChange={(e) => set('issueType', e.target.value as IssueType)} onBlur={blur('issueType')}>
-                    <option value="">Select…</option>
-                    {(Object.keys(ISSUE_TYPE_LABEL) as IssueType[]).map((k) => (
-                      <option key={k} value={k}>
-                        {ISSUE_TYPE_LABEL[k]}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu
+                    id={p.id}
+                    aria-invalid={p['aria-invalid']}
+                    aria-describedby={p['aria-describedby']}
+                    className={p.className}
+                    value={draft.issueType}
+                    onValueChange={(value) => set('issueType', value as IssueType)}
+                    onBlur={blur('issueType')}
+                    placeholder="Select…"
+                    options={(Object.keys(ISSUE_TYPE_LABEL) as IssueType[]).map((k) => ({ value: k, label: ISSUE_TYPE_LABEL[k] }))}
+                  />
                 )}
               </Field>
               <Field label="Priority" required hint={`Dispatch SLA: ${DISPATCH_SLA_MINUTES[draft.priority]} min`}>
                 {(p) => (
-                  <select {...p} value={draft.priority} onChange={(e) => set('priority', e.target.value as Priority)}>
-                    {(Object.keys(PRIORITY_LABEL) as Priority[]).map((k) => (
-                      <option key={k} value={k}>
-                        {PRIORITY_LABEL[k]}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectMenu
+                    id={p.id}
+                    aria-invalid={p['aria-invalid']}
+                    aria-describedby={p['aria-describedby']}
+                    className={p.className}
+                    value={draft.priority}
+                    onValueChange={(value) => set('priority', value as Priority)}
+                    options={(Object.keys(PRIORITY_LABEL) as Priority[]).map((k) => ({ value: k, label: PRIORITY_LABEL[k] }))}
+                  />
                 )}
               </Field>
               <Field label="Description" required error={errors.description} className="sm:col-span-2">

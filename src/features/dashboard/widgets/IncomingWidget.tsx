@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { Card, CardHeader } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pagination } from '@/components/ui/Pagination'
+import { TableSkeletonRows } from '@/components/ui/skeleton'
 import { WORK_ORDER_SOURCE_LABEL } from '@/domain/shop'
+import { useInteractionPending } from '@/hooks/useInteractionPending'
 import { usePagination } from '@/hooks/usePagination'
 import { formatRelative, formatTime } from '@/lib/format'
 import { useWorkOrders } from '@/services/operations'
@@ -13,10 +15,17 @@ export function IncomingWidget({ now }: WidgetProps) {
     .filter((w) => w.status === 'incoming')
     .sort((a, b) => (a.expectedArrival ?? '').localeCompare(b.expectedArrival ?? ''))
   const page = usePagination(rows)
+  const pending = useInteractionPending(String(page.page))
   return (
     <Card>
       <CardHeader title="Incoming units" subtitle="Expected at the shop" action={<Link to="/shop?status=incoming" className="text-xs text-ink-muted hover:text-ink">View all →</Link>} />
-      {rows.length === 0 ? (
+      {pending ? (
+        <table className="w-full text-sm" aria-busy="true">
+          <tbody>
+            <TableSkeletonRows rows={3} columns={3} />
+          </tbody>
+        </table>
+      ) : rows.length === 0 ? (
         <EmptyState title="No units expected" />
       ) : (
         <table className="w-full text-sm">

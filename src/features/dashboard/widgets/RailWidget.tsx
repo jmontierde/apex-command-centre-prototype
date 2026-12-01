@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Badge } from '@/components/ui/Badge'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardHeader } from '@/components/ui/card'
 import { Sparkline } from '@/components/ui/Sparkline'
 import { openRailAlerts } from '@/domain/rail'
 import { useRailUnits } from '@/services/operations'

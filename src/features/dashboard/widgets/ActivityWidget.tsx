@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { APPS } from '@/app/apps'
-import { Card, CardHeader } from '@/components/ui/Card'
+import { Card, CardHeader } from '@/components/ui/card'
 import { cn } from '@/lib/cn'
 import { formatRelative } from '@/lib/format'
 import { useActivityFeed } from '@/services/operations'

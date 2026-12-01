@@ -1,4 +1,4 @@
-import { ButtonLink } from '@/components/ui/Button'
+import { ButtonLink } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/EmptyState'
 
 export function NotFoundPage() {

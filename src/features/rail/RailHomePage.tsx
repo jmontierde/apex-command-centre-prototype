@@ -2,14 +2,16 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BatteryMedium, CheckCheck, Fuel, Pause, Play, RefreshCw, Thermometer, X } from 'lucide-react'
 import { PageTitle } from '@/components/layout/AppLayout'
-import { Badge, SimulatedBadge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { Badge, SimulatedBadge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { Pagination } from '@/components/ui/Pagination'
+import { CardSkeleton } from '@/components/ui/skeleton'
 import { Sparkline } from '@/components/ui/Sparkline'
 import { Stat } from '@/components/ui/Stat'
 import { RAIL_ALERT_LABEL, evaluateRailUnit, openRailAlerts, type RailUnit } from '@/domain/rail'
-import { usePagination } from '@/hooks/usePagination'
+import { useInteractionPending } from '@/hooks/useInteractionPending'
+import { PAGE_SIZE, usePagination } from '@/hooks/usePagination'
 import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/cn'
 import { formatRelative } from '@/lib/format'
@@ -26,6 +28,7 @@ export function RailHomePage() {
   const selectedId = params.get('unit')
   const selected = units.find((u) => u.id === selectedId)
   const page = usePagination(units)
+  const pending = useInteractionPending(String(page.page))
 
   // SIMULATED telemetry feed: when "live" is on, nudge readings every few seconds.
   const { simulateTelemetryTick } = commands
@@ -72,11 +75,15 @@ export function RailHomePage() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-3">
+        {pending ? (
+          <CardSkeleton count={PAGE_SIZE} className={cn('content-start', selected ? 'xl:col-span-2' : 'xl:col-span-3')} />
+        ) : (
         <div className={cn('grid content-start gap-3 sm:grid-cols-2', selected ? 'xl:col-span-2' : 'xl:col-span-3 xl:grid-cols-3')}>
           {page.items.map((u) => (
             <UnitCard key={u.id} unit={u} now={now} selected={u.id === selectedId} onSelect={() => select(u.id)} />
           ))}
         </div>
+        )}
         {selected && <UnitDetail unit={selected} now={now} onClose={() => select(null)} onAcknowledge={commands.acknowledgeRailAlert} />}
       </div>
       <Pagination className="mt-4 rounded-xl border border-line bg-surface" page={page.page} pageCount={page.pageCount} total={page.total} start={page.start} end={page.end} onPage={page.setPage} label="rail units" />

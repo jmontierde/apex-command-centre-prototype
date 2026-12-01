@@ -4,10 +4,11 @@ import { ArrowRight, Ban, MapPin, Phone, Truck, Wrench } from 'lucide-react'
 import { IncidentStatusBadge, PriorityBadge, SlaBadge, WorkOrderStatusBadge } from '@/components/domain/badges'
 import { NoteForm } from '@/components/domain/NoteForm'
 import { Timeline } from '@/components/domain/Timeline'
-import { Button, ButtonLink } from '@/components/ui/Button'
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
-import { Dialog } from '@/components/ui/Dialog'
+import { Button, ButtonLink } from '@/components/ui/button'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
+import { Dialog } from '@/components/ui/dialog'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { SelectMenu } from '@/components/ui/SelectMenu'
 import { controlClass } from '@/components/ui/controlClass'
 import { CONVERTIBLE_STATUSES, INCIDENT_STATUS_LABEL, INCIDENT_TRANSITIONS, ISSUE_TYPE_LABEL, canConvertToWorkOrder, getDispatchSla, isIncidentActive, type Incident, type IncidentStatus } from '@/domain/otr'
 import { useNow } from '@/hooks/useNow'
@@ -131,13 +132,12 @@ function StatusActionsCard({ incident }: { incident: Incident }) {
             <label htmlFor="provider" className="text-sm font-medium">
               Service provider
             </label>
-            <select id="provider" value={providerId} onChange={(e) => setProviderId(e.target.value)} className={controlClass}>
-              {providers.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} · {p.region} · ~{p.etaMinutes} min
-                </option>
-              ))}
-            </select>
+            <SelectMenu
+              id="provider"
+              value={providerId}
+              onValueChange={setProviderId}
+              options={providers.map((p) => ({ value: p.id, label: `${p.name} · ${p.region} · ~${p.etaMinutes} min` }))}
+            />
             <Button variant="primary" onClick={() => move('dispatched', { providerId })} disabled={!providerId}>
               Dispatch provider
             </Button>

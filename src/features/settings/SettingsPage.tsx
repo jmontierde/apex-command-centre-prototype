@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { SimulatedBadge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
-import { Dialog } from '@/components/ui/Dialog'
-import { controlClass } from '@/components/ui/controlClass'
+import { SimulatedBadge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
+import { Dialog } from '@/components/ui/dialog'
+import { SelectMenu } from '@/components/ui/SelectMenu'
+import { employeeControlClass } from '@/components/ui/controlClass'
 import { ROLE_LABEL } from '@/domain/common'
 import { useCommands, useCurrentEmployee, useEmployees } from '@/services/operations'
 import { toast } from '@/store/toastStore'
@@ -17,7 +18,7 @@ export function SettingsPage() {
   const [confirm, setConfirm] = useState(false)
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-6 sm:px-6">
       <div>
         <h1 className="text-xl font-semibold">Settings</h1>
         <p className="text-sm text-ink-muted">Prototype preferences. Stored in this browser only.</p>
@@ -25,17 +26,18 @@ export function SettingsPage() {
 
       <Card>
         <CardHeader title="Signed-in employee" subtitle="No real authentication. Switch roles to see role-based dashboards." action={<SimulatedBadge label="Mock login" />} />
-        <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <CardBody className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <label htmlFor="settings-employee" className="text-sm text-ink-muted">
             Employee
           </label>
-          <select id="settings-employee" value={employee.id} onChange={(e) => setEmployee(e.target.value)} className={controlClass}>
-            {employees.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.name} · {ROLE_LABEL[e.role]}
-              </option>
-            ))}
-          </select>
+          <SelectMenu
+            id="settings-employee"
+            value={employee.id}
+            onValueChange={setEmployee}
+            className={employeeControlClass}
+            contentAlign="end"
+            options={employees.map((e) => ({ value: e.id, label: `${e.name} · ${ROLE_LABEL[e.role]}` }))}
+          />
         </CardBody>
       </Card>
 

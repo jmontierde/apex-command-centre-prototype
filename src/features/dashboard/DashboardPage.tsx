@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, Check, EyeOff, Plus, RotateCcw, SlidersHorizontal } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 import { ROLE_LABEL } from '@/domain/common'
 import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/cn'

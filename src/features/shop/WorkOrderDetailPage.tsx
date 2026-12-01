@@ -4,10 +4,10 @@ import { Truck, UserCog } from 'lucide-react'
 import { IncidentStatusBadge, PriorityBadge, WorkOrderStatusBadge } from '@/components/domain/badges'
 import { NoteForm } from '@/components/domain/NoteForm'
 import { Timeline } from '@/components/domain/Timeline'
-import { Button, ButtonLink } from '@/components/ui/Button'
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { Button, ButtonLink } from '@/components/ui/button'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { controlClass } from '@/components/ui/controlClass'
+import { SelectMenu } from '@/components/ui/SelectMenu'
 import { WORK_ORDER_SOURCE_LABEL, WORK_ORDER_STATUS_LABEL, WORK_ORDER_STATUS_ORDER, WORK_ORDER_TRANSITIONS, type WorkOrder } from '@/domain/shop'
 import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/cn'
@@ -145,21 +145,21 @@ function AssignmentCard({ wo }: { wo: WorkOrder }) {
         <label htmlFor="tech" className="sr-only">
           Technician
         </label>
-        <select id="tech" value={techId} onChange={(e) => setTechId(e.target.value)} className={controlClass} disabled={disabled}>
-          {technicians.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name} · {t.specialty} ({t.shift})
-            </option>
-          ))}
-        </select>
-        <label htmlFor="bay" className="sr-only">
-          Bay
-        </label>
-        <select id="bay" value={bay} onChange={(e) => setBay(e.target.value)} className={controlClass} disabled={disabled}>
-          {BAYS.map((b) => (
-            <option key={b}>{b}</option>
-          ))}
-        </select>
+        <SelectMenu
+          id="tech"
+          value={techId}
+          onValueChange={setTechId}
+          disabled={disabled}
+          options={technicians.map((t) => ({ value: t.id, label: `${t.name} · ${t.specialty} (${t.shift})` }))}
+        />
+        <SelectMenu
+          id="bay"
+          aria-label="Bay"
+          value={bay}
+          onValueChange={setBay}
+          disabled={disabled}
+          options={BAYS.map((b) => ({ value: b, label: b }))}
+        />
         <Button disabled={disabled || (techId === wo.technicianId && bay === wo.bay)} onClick={() => runCommand(() => commands.assignTechnician(wo.id, techId, bay), 'Assignment saved.')}>
           {current ? 'Reassign' : 'Assign'}
         </Button>

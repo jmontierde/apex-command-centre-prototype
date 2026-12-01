@@ -1,4 +1,4 @@
-import { Badge, type Tone } from '@/components/ui/Badge'
+import { Badge, type Tone } from '@/components/ui/badge'
 import { PRIORITY_LABEL, type Priority } from '@/domain/common'
 import { INCIDENT_STATUS_LABEL, type IncidentStatus, type SlaStatus } from '@/domain/otr'
 import { WORK_ORDER_STATUS_LABEL, type WorkOrderStatus } from '@/domain/shop'
