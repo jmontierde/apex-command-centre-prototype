@@ -10,9 +10,9 @@ export function RailWidget({ now }: WidgetProps) {
   const units = useRailUnits()
   const ranked = [...units].sort((a, b) => openRailAlerts(b, now).length - openRailAlerts(a, now).length).slice(0, 5)
   return (
-    <Card>
+    <Card className="flex h-full min-h-0 flex-1 flex-col">
       <CardHeader title="Rail reefer health" subtitle={`${units.length} monitored units · simulated telemetry`} action={<Link to="/rail" className="text-xs text-ink-muted hover:text-ink">Open Rail →</Link>} />
-      <ul className="divide-y divide-line">
+      <ul className="flex-1 divide-y divide-line">
         {ranked.map((u) => {
           const alerts = openRailAlerts(u, now)
           return (

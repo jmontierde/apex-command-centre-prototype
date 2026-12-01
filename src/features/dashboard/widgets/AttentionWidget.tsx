@@ -23,7 +23,7 @@ export function AttentionWidget({ now }: WidgetProps) {
   const pending = useInteractionPending(String(page.page))
   const critical = items.filter((i) => i.severity === 'critical').length
   return (
-    <Card>
+    <Card className="flex h-full min-h-0 flex-1 flex-col">
       <CardHeader
         title="Needs your attention"
         subtitle={items.length ? `${items.length} items across Shop, Rail and OTR${critical ? ` · ${critical} critical` : ''}` : 'Live from every application'}
@@ -38,7 +38,7 @@ export function AttentionWidget({ now }: WidgetProps) {
       ) : items.length === 0 ? (
         <EmptyState icon={<CheckCircle2 className="size-8 text-emerald-400" />} title="All clear" description="Nothing needs action right now." />
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className="flex-1 divide-y divide-line">
           {page.items.map((item) => {
             const app = APPS[item.app]
             return (

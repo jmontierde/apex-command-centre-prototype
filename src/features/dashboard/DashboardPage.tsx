@@ -67,7 +67,7 @@ export function DashboardPage() {
         {layout.map((id, index) => {
           const { component: Widget, span } = WIDGETS[id]
           return (
-            <div key={id} className={cn('min-w-0', span, editing && 'rounded-xl ring-1 ring-dashed ring-line-strong ring-offset-4 ring-offset-bg')}>
+            <div key={id} className={cn('flex min-w-0 flex-col', span, editing && 'rounded-xl ring-1 ring-dashed ring-line-strong ring-offset-4 ring-offset-bg')}>
               {editing && (
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-xs font-medium uppercase tracking-wide text-ink-faint">{WIDGET_LABEL[id]}</span>
@@ -84,7 +84,9 @@ export function DashboardPage() {
                   </div>
                 </div>
               )}
-              <Widget now={now} />
+              <div className="flex min-h-0 flex-1 flex-col">
+                <Widget now={now} />
+              </div>
             </div>
           )
         })}

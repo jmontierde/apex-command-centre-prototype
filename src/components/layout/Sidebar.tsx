@@ -1,4 +1,4 @@
-import { Activity, LayoutDashboard, Settings } from 'lucide-react'
+import { Activity, LayoutDashboard, PanelLeft, Settings } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { APP_LIST } from '@/app/apps'
 import { cn } from '@/lib/cn'
@@ -10,25 +10,26 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'bg-surface-3 text-ink' : 'text-ink-muted hover:bg-surface-2 hover:text-ink',
   )
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+export function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
+  const itemClass = (state: { isActive: boolean }) => cn(linkClass(state), collapsed && 'justify-center px-2')
   return (
-    <nav aria-label="Primary" className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
+    <nav aria-label="Primary" className={cn('flex flex-1 flex-col gap-6 overflow-y-auto py-4', collapsed ? 'px-2' : 'px-3')}>
       <div className="flex flex-col gap-1">
-        <NavLink to="/" end className={linkClass} onClick={onNavigate}>
-          <LayoutDashboard className="size-4" aria-hidden /> Command Centre
+        <NavLink to="/" end className={itemClass} onClick={onNavigate}>
+          <LayoutDashboard className="size-4" aria-hidden /> <span className={cn(collapsed && 'sr-only')}>Command Centre</span>
         </NavLink>
       </div>
 
       <div>
-        <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">Applications</p>
+        <p className={cn('px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-faint', collapsed && 'sr-only')}>Applications</p>
         <div className="flex flex-col gap-1">
           {APP_LIST.map((app) => (
-            <NavLink key={app.id} to={app.basePath} className={linkClass} onClick={onNavigate}>
+            <NavLink key={app.id} to={app.basePath} className={itemClass} onClick={onNavigate}>
               {({ isActive }) => (
                 <>
                   <span aria-hidden className={cn('absolute inset-y-1.5 left-0 w-0.5 rounded-full', isActive ? app.accent.bar : 'bg-transparent')} />
                   <app.icon className={cn('size-4', app.accent.text)} aria-hidden />
-                  {app.name}
+                  <span className={cn(collapsed && 'sr-only')}>{app.name}</span>
                 </>
               )}
             </NavLink>
@@ -37,31 +38,34 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">Platform</p>
-        <NavLink to="/activity" className={linkClass} onClick={onNavigate}>
-          <Activity className="size-4" aria-hidden /> Activity
+        <p className={cn('px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-ink-faint', collapsed && 'sr-only')}>Platform</p>
+        <NavLink to="/activity" className={itemClass} onClick={onNavigate}>
+          <Activity className="size-4" aria-hidden /> <span className={cn(collapsed && 'sr-only')}>Activity</span>
         </NavLink>
-        <NavLink to="/settings" className={linkClass} onClick={onNavigate}>
-          <Settings className="size-4" aria-hidden /> Settings
+        <NavLink to="/settings" className={itemClass} onClick={onNavigate}>
+          <Settings className="size-4" aria-hidden /> <span className={cn(collapsed && 'sr-only')}>Settings</span>
         </NavLink>
       </div>
     </nav>
   )
 }
 
-export function Sidebar() {
+export function Sidebar({ collapsed = false, onToggle }: { collapsed?: boolean; onToggle(): void }) {
   return (
-    <aside className="hidden h-full w-60 shrink-0 flex-col border-r border-line bg-surface lg:flex">
-      <div className="flex h-16 items-center border-b border-line px-5">
-        <Logo />
+    <aside className={cn('hidden h-full shrink-0 flex-col border-r border-line bg-surface lg:flex', collapsed ? 'w-16' : 'w-60')}>
+      <div className={cn('flex h-16 items-center border-b border-line', collapsed ? 'justify-center px-2' : 'justify-between gap-2 px-4')}>
+        {!collapsed && <Logo />}
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="grid size-8 shrink-0 place-items-center rounded-lg text-ink-muted hover:bg-surface-2 hover:text-ink"
+        >
+          <PanelLeft className="size-5" aria-hidden />
+        </button>
       </div>
-      <SidebarNav />
-      <div className="border-t border-line px-5 py-4 text-[11px] leading-relaxed text-ink-faint">
-        <span className="mb-2 block h-0.5 w-6 bg-brand" />
-        Prototype · fictional data
-        <br />
-        Keep equipment moving.
-      </div>
+      <SidebarNav collapsed={collapsed} />
     </aside>
   )
 }

@@ -17,27 +17,32 @@ export function IncomingWidget({ now }: WidgetProps) {
   const page = usePagination(rows)
   const pending = useInteractionPending(String(page.page))
   return (
-    <Card>
+    <Card className="flex h-full min-h-0 flex-1 flex-col">
       <CardHeader title="Incoming units" subtitle="Expected at the shop" action={<Link to="/shop?status=incoming" className="text-xs text-ink-muted hover:text-ink">View all →</Link>} />
       {pending ? (
-        <table className="w-full text-sm" aria-busy="true">
-          <tbody>
-            <TableSkeletonRows rows={3} columns={3} />
-          </tbody>
-        </table>
+        <div className="flex-1">
+          <table className="w-full text-sm" aria-busy="true">
+            <tbody>
+              <TableSkeletonRows rows={5} columns={3} />
+            </tbody>
+          </table>
+        </div>
       ) : rows.length === 0 ? (
-        <EmptyState title="No units expected" />
+        <div className="flex-1">
+          <EmptyState title="No units expected" />
+        </div>
       ) : (
-        <table className="w-full text-sm">
-          <caption className="sr-only">Incoming units</caption>
-          <thead className="text-left text-xs uppercase tracking-wide text-ink-faint">
-            <tr className="border-b border-line">
-              <th className="px-4 py-2 font-medium sm:px-5">Unit</th>
-              <th className="px-4 py-2 font-medium">Source</th>
-              <th className="px-4 py-2 text-right font-medium sm:px-5">Expected</th>
-            </tr>
-          </thead>
-          <tbody>
+        <div className="flex-1">
+          <table className="w-full text-sm">
+            <caption className="sr-only">Incoming units</caption>
+            <thead className="text-left text-xs uppercase tracking-wide text-ink-faint">
+              <tr className="border-b border-line">
+                <th className="px-4 py-2 font-medium sm:px-5">Unit</th>
+                <th className="px-4 py-2 font-medium">Source</th>
+                <th className="px-4 py-2 text-right font-medium sm:px-5">Expected</th>
+              </tr>
+            </thead>
+            <tbody>
             {page.items.map((w) => {
               const late = w.expectedArrival && new Date(w.expectedArrival) < now
               return (
@@ -56,8 +61,9 @@ export function IncomingWidget({ now }: WidgetProps) {
                 </tr>
               )
             })}
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </div>
       )}
       <Pagination page={page.page} pageCount={page.pageCount} total={page.total} start={page.start} end={page.end} onPage={page.setPage} label="incoming units" />
     </Card>

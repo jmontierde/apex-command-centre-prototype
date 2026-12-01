@@ -9,9 +9,9 @@ import type { WidgetProps } from './types'
 export function ActivityWidget({ now }: WidgetProps) {
   const feed = useActivityFeed(6)
   return (
-    <Card>
+    <Card className="flex h-full min-h-0 flex-1 flex-col">
       <CardHeader title="Recent activity" subtitle="Across all applications" action={<Link to="/activity" className="text-xs text-ink-muted hover:text-ink">View all →</Link>} />
-      <ul className="divide-y divide-line">
+      <ul className="flex-1 divide-y divide-line">
         {feed.map((f) => {
           const a = APPS[f.app]
           return (

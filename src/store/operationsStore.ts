@@ -11,7 +11,7 @@ import * as wf from '@/domain/workflow'
 import { createId, nextRef } from '@/lib/id'
 
 export const STORAGE_KEY = 'apex-command-centre:operations'
-export const STORAGE_VERSION = 1
+export const STORAGE_VERSION = 3
 const RAIL_HISTORY_POINTS = 24
 
 export interface OperationsActions {
