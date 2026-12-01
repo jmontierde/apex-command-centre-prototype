@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-bg: #0a0c10;
+  --color-surface: #11141a;
+  --color-surface-2: #171b23;
+  --color-surface-3: #1e232d;
+  --color-line: #262c38;
+  --color-line-strong: #343b4a;
+  --color-ink: #e7e9ee;
+  --color-ink-muted: #9aa3b5;
+  --color-ink-faint: #6b7385;
+
+  --color-brand: #e5383b;
+  --color-brand-strong: #c81e24;
+
+  --color-app-shop: #3b82f6;
+  --color-app-rail: #14b8a6;
+  --color-app-otr: #f97316;
+  --color-app-ai: #a855f7;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+  ::selection {
+    @apply bg-brand/40;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
