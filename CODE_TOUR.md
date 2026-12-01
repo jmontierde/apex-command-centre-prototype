@@ -78,7 +78,8 @@ incoming ► checked_in ► in_progress ⇄ waiting_parts
     (`createId('inc')`).
 - **`preferencesStore.ts`** holds the signed-in demo employee and per-role dashboard layouts.
   `ROLE_LAYOUTS` are the defaults. `moveWidget` / `toggleWidget` are pure helpers.
-- **`toastStore.ts`** handles transient notifications (max 3 on screen).
+- **`toastStore.ts`** is a thin `toast.success / error / info` wrapper over Sonner; the
+  themed `<Toaster />` lives in `components/ui/sonner.tsx` and is mounted once in `AppShell`.
 
 Why Zustand over Context + reducer? It's tiny, has selector-based subscriptions (components
 re-render only when their slice changes), and ships with `persist`. Redux would be heavier
@@ -106,11 +107,27 @@ don't change.
   `AppLayout appId="…"`, which gives the breadcrumb "← Command Centre / Apex X" and the
   app's tabs. There is also an `errorElement` for crashes and a `*` route for 404.
 - **`components/layout/`**: `AppShell` (sidebar, mobile drawer, top bar, palette, toasts,
-  skip link, focus management on navigation), `Topbar` (search trigger, role switcher).
-- **`components/ui/`**: small design-system primitives built on Tailwind tokens defined in
-  `src/index.css` (`@theme`: surfaces, ink colours, brand red, one accent per app).
-  `Field` is a render-prop component that wires `id`, `aria-invalid` and `aria-describedby`
-  for any control. `Dialog` uses the native `<dialog>` element (focus trap and Esc for free).
+  skip link, focus management on navigation, and one continuous footer bar that spans the
+  sidebar and content columns), `Sidebar` (collapse control: `PanelLeft` button toggles a
+  64px icon rail; labels become `sr-only` so links stay accessible, `aria-expanded` on the
+  button; state is kept in `AppShell`), `Topbar` (search trigger, role switcher).
+- **`components/ui/`**: design-system primitives built on Tailwind tokens defined in
+  `src/index.css` (`@theme`: surfaces, ink colours, brand red, one accent per app, mapped
+  onto the shadcn CSS variables so the shadcn components inherit the dark Apex look).
+  - **shadcn/ui-generated** (lowercase, as the shadcn CLI writes them; see `components.json`):
+    `button.tsx` and `badge.tsx` (variants via `class-variance-authority`, `Slot` from
+    `radix-ui` for `asChild`), `card.tsx`, `dialog.tsx` (Radix Dialog: focus trap, Esc,
+    portal), `select.tsx` (Radix Select), `input.tsx`, `label.tsx`, `empty.tsx`,
+    `skeleton.tsx` and `sonner.tsx` (toasts).
+  - **App-specific** (PascalCase): `Field` is a render-prop component that wires `id`,
+    `aria-invalid` and `aria-describedby` for any control; `SelectMenu` wraps the shadcn
+    select with the app's option list (it replaced every native `<select>`); `EmptyState`,
+    `Pagination`, `Stat`, `Sparkline`.
+  - List pages use `useInteractionPending(key)` (`src/hooks/`) to show skeleton rows for a
+    short beat when a filter or page changes; it is disabled under tests.
+  - Class names merge through `cn()` (the `cn` package, re-exported from `lib/cn.ts` and
+    `lib/utils.ts`). File names matter: imports use the exact lowercase paths, which Linux
+    builds (Vercel, CI) require.
 - **`components/domain/`**: status, priority and SLA badges, `Timeline`, `NoteForm`, reused
   by OTR and Shop.
 
@@ -159,9 +176,13 @@ generated relative to the current time, so "Reset demo data" always gives realis
 | `features/otr/otrWorkflow.test.tsx` | **full UI**: empty-form validation, create → dispatch → en route → convert → open WO → back to incident |
 | `features/command-palette/CommandPalette.test.tsx` | Ctrl+K, search, Enter navigates |
 | `features/dashboard/DashboardPage.test.tsx` | four app entry points, role layouts, hiding a widget |
+| `hooks/usePagination.test.ts` | `paginate`: 1-based ranges, last page, clamping past the end, empty list |
 
 `src/test/renderApp.tsx` renders the real route tree in a `MemoryRouter`, so integration
-tests exercise the same code users do. `src/test/setup.ts` polyfills `<dialog>` for jsdom.
+tests exercise the same code users do. `src/test/setup.ts` adds the jsdom shims Radix needs
+(pointer capture, `scrollIntoView`) plus `scrollTo`.
+
+62 tests across these 12 files, all passing on macOS and on Linux (case-sensitive).
 
 ## 9. How to extend
 

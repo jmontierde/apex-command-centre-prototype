@@ -35,7 +35,11 @@ employee-specific dashboards and improves visibility without adding more screens
 Beyond those three, I also focused on consistency. One app registry drives the sidebar,
 launchers, app headers and palette. Every app shares the same header with a breadcrumb back
 to the Command Centre. Every record has an audit timeline, and those timelines feed a
-platform-wide Activity log.
+platform-wide Activity log. The interface is built on shadcn/ui components (Radix
+primitives) restyled to the dark Apex theme, so dialogs, themed select menus, badges,
+toasts and skeleton loaders look and behave the same in every app. The desktop sidebar
+collapses to an icon rail for more working space, and the footer runs as one continuous
+bar under both the sidebar and the content.
 
 ## 2. What was the most difficult technical challenge, and how did you resolve it?
 
@@ -68,6 +72,13 @@ which is why the unit tests never caught it. The fix was a block-bodied effect. 
 a route-level error boundary so an unexpected error can never leave a blank screen. It's why
 I treat a real-browser smoke test as part of "done", not just green unit tests.
 
+**A second one: file-name casing.** After adopting shadcn/ui, its generated imports used
+lowercase paths (`@/components/ui/button`) while Git still tracked the older `Button.tsx`,
+`Card.tsx`, `Badge.tsx` and `Dialog.tsx`. macOS file systems are case-insensitive, so the
+dev server worked locally, but `tsc -b` flagged the mismatch and a Linux build (as on Vercel
+or CI) could not find the files at all. I renamed the files in Git with a two-step `git mv`
+and now verify the build and tests on Linux as well as macOS.
+
 ## 3. Which parts are functional and which are simulated?
 
 **Functional (real logic, saved in the browser's localStorage, survives refresh):**
@@ -95,6 +106,8 @@ I treat a real-browser smoke test as part of "done", not just green unit tests.
   and how its answers should be grounded.
 - No SMS, phone, maps, invoicing or accounting integrations. Data isn't shared between
   browsers or users.
+- There is no network latency, so the list skeletons are a short (~450 ms) loading beat on
+  filter or page changes to show how loading states would look against a real API.
 
 ## 4. What would you improve next if this became a production application?
 
@@ -120,8 +133,15 @@ I treat a real-browser smoke test as part of "done", not just green unit tests.
 ## 5. What development tools and AI-assisted coding tools did you use?
 
 - **Stack:** React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router, Zustand,
-  lucide-react icons. Vitest and Testing Library for tests, oxlint for linting, and headless
-  Chrome (Playwright) for smoke-testing the production build and capturing screenshots.
+  shadcn/ui components on Radix primitives (`radix-ui`), Sonner toasts,
+  class-variance-authority, `cn`, tw-animate-css and lucide-react icons. Vitest and Testing
+  Library for tests (62 tests), oxlint for linting, and headless Chrome (Playwright) for
+  smoke-testing the production build and capturing screenshots.
+- **Third-party code in the repo:** the shadcn/ui components in `src/components/ui/`
+  (`button`, `card`, `badge`, `dialog`, `select`, `input`, `label`, `empty`, `skeleton`,
+  `sonner`) were generated with the shadcn CLI (MIT licence) and restyled for this project.
+  Everything else in `src/` was written for this assessment. The full list with licences is
+  in `README.md`.
 - **AI assistance:** I used AI coding assistants to help scaffold and write parts of the code,
   tests and documentation, and to talk through design options. I reviewed what was generated,
   directed the architecture (pure domain layer, service seam, derived state) and verified

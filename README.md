@@ -31,7 +31,7 @@ npm run dev          # start the dev server → http://localhost:5173
 | Command             | What it does                                            |
 | ------------------- | ------------------------------------------------------- |
 | `npm run dev`       | Vite dev server with hot reload                         |
-| `npm run build`     | Type-check (`tsc -b`) and production build to `dist/`   |
+| `npm run build`     | Type-check (`tsc -b`) and production build to `dist/` (app, React, UI and vendor code in separate chunks) |
 | `npm run preview`   | Serve the production build locally (port 4173)         |
 | `npm test`          | Run all unit + integration tests once (Vitest)          |
 | `npm run test:watch`| Tests in watch mode                                     |
@@ -72,7 +72,8 @@ start the simulated live feed; ask **Apex AI** for a "shift briefing".
 | **Apex Shop** | Work-order queue by status, OTR-sourced badge and back-link, work-order detail (technician + bay assignment, guarded status transitions, notes, timeline), incoming units, technician workload, parts inventory with reorder flags |
 | **Apex Rail** | Fleet monitor of rail reefers: return-air vs setpoint band (sparklines), fuel, battery, staleness; alert rules, acknowledgement, simulated polling / live feed |
 | **Apex AI** | *Simulated* rule-based assistant answering from live demo data (briefing, SLA risk, rail alerts, invoicing, workload, parts, unit lookup) with deep links |
-| **Platform** | Command palette (<kbd>Ctrl/⌘ K</kbd> or <kbd>/</kbd>), unified activity log, settings, toasts, error boundary, responsive layout with mobile drawer |
+| **Platform** | Command palette (<kbd>Ctrl/⌘ K</kbd> or <kbd>/</kbd>), unified activity log, settings, toasts, error boundary, responsive layout with mobile drawer, collapsible desktop sidebar (icon rail), one continuous footer bar across sidebar and content |
+| **Interface** | shadcn/ui components (Radix primitives) themed to the dark Apex look: buttons, cards, badges, dialogs, themed select menus instead of native dropdowns, empty states, Sonner toasts, and skeleton placeholders while filtered or paged lists update |
 
 ### Three improvements (see `SUBMISSION.md` for the reasoning)
 
@@ -91,16 +92,19 @@ start the simulated live feed; ask **Apex AI** for a "shift briefing".
 src/
   app/            Router, app registry (apps.ts), error / 404 pages
   components/
-    layout/       AppShell (sidebar, top bar), AppLayout (per-app header + sub-nav)
-    ui/           Design-system primitives: Button, Card, Badge, Field, Dialog, Stat, Sparkline, Toaster
+    layout/       AppShell (collapsible sidebar, top bar, continuous footer), AppLayout (per-app header + sub-nav)
+    ui/           Design-system primitives. shadcn/ui-generated (lowercase files): button, card, badge,
+                  dialog, select, input, label, empty, skeleton, sonner. App-specific (PascalCase):
+                  Field, SelectMenu, EmptyState, Pagination, Stat, Sparkline
     domain/       Domain-aware shared UI: status/priority/SLA badges, Timeline, NoteForm
   domain/         Pure TypeScript business logic: types, state machines, validation,
                   SLA, incident→work-order conversion, rail alert rules, attention feed, search
   data/           Fictional seed data (timestamps relative to "now")
-  store/          Zustand stores (operations data, preferences, toasts) with localStorage persistence
+  store/          Zustand stores (operations data, preferences) with localStorage persistence;
+                  toastStore is a thin wrapper over Sonner
   services/       Data-access hooks used by the UI, the seam for a real API
   features/       One folder per app / screen: dashboard, otr, shop, rail, ai, command-palette, activity, settings
-  hooks/, lib/    useNow (ticking clock), formatting, ids, class names
+  hooks/, lib/    useNow (ticking clock), useInteractionPending (skeleton timing), formatting, ids, cn()
   test/           Test setup, factories, full-app render helper
 ```
 
@@ -120,10 +124,11 @@ See **`CODE_TOUR.md`** for a guided walkthrough of the code.
 | Notes and audit timelines on every record; cross-app activity feed | Apex AI is a deterministic rule-based matcher, **not** an LLM |
 | Attention feed, KPIs, search index, all derived live from the data | No notifications, SMS/phone, maps, invoicing or accounting integration |
 | Role-based + customisable dashboard, persisted per role | Data is per-browser; it is not shared between users |
+| Sidebar collapse, themed selects, command palette, responsive layout | List skeletons are a short (~450 ms) loading beat on filter/page change; there is no network latency to wait for |
 
 ### Testing
 
-58 tests (Vitest + Testing Library):
+62 tests in 12 files (Vitest + Testing Library):
 
 - **Domain unit tests**: validation, incident & work-order transitions, SLA states,
   conversion (linking, immutability, double-conversion guard), rail alert rules,
@@ -143,7 +148,14 @@ Netlify, GitHub Pages); configure a SPA fallback so deep links such as
 
 ## Third-party libraries
 
-All are open-source and installed from npm. No code was copied into the repo.
+All are open-source and installed from npm, except the shadcn/ui components noted below.
+
+**shadcn/ui components (generated into the repo):** `src/components/ui/button.tsx`,
+`card.tsx`, `badge.tsx`, `dialog.tsx`, `select.tsx`, `input.tsx`, `label.tsx`, `empty.tsx`,
+`skeleton.tsx` and `sonner.tsx` were generated with the `shadcn` CLI (MIT,
+[ui.shadcn.com](https://ui.shadcn.com), config in `components.json`) and then restyled
+for the dark Apex theme. shadcn/ui is distributed as copy-in source rather than a
+package, so these files are third-party code under the MIT licence, adapted for this project.
 
 | Library | Version | Licence | Purpose |
 | --- | --- | --- | --- |
@@ -152,11 +164,18 @@ All are open-source and installed from npm. No code was copied into the repo.
 | zustand | 5.1 | MIT | State management + `persist` middleware |
 | tailwindcss / @tailwindcss/vite | 4.3 | MIT | Styling |
 | lucide-react | 1.x | ISC | Icons |
-| clsx | 2.1 | MIT | Conditional class names |
+| radix-ui | 1.8 | MIT | Accessible primitives behind the dialog, select, label and `Slot` |
+| sonner | 2.0 | MIT | Toast notifications (via `ui/sonner.tsx`) |
+| class-variance-authority | 0.7 | Apache-2.0 | Variant styles for button and badge |
+| cn | 0.5 | MIT | Tailwind class merging (`cn()`), from the shadcn-ui project |
+| clsx | 2.1 | MIT | Conditional class names (installed; class merging now goes through `cn`) |
+| tw-animate-css | 1.4 | MIT | Enter/exit animations used by the shadcn components |
+| shadcn (dev) | 4.23 | MIT | CLI that generated the UI components; also provides `shadcn/tailwind.css` |
 | vite / @vitejs/plugin-react | 8.4 / 6.3 | MIT | Dev server and build |
 | typescript | 7.0 | Apache-2.0 | Type checking (strict) |
 | vitest, jsdom, @testing-library/* | latest | MIT | Tests |
 | oxlint | 1.x | MIT | Linting (from the Vite template) |
 
 The project was scaffolded with `npm create vite` (React + TypeScript template).
-Everything else in `src/` was written for this assessment.
+Apart from the shadcn/ui components listed above, everything in `src/` was written for
+this assessment.
